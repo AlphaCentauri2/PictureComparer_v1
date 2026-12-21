@@ -1,0 +1,30 @@
+name: Windows EXE bauen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Abhängigkeiten installieren
+        run: py -m pip install -r requirements.txt pyinstaller
+      - name: Tests ausführen
+        run: py -m unittest discover -s tests -v
+      - name: EXE bauen
+        run: >-
+          py -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name BildDuplikatFinder --collect-submodules dupfinder main.py
+      - name: EXE als Artefakt bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: BildDuplikatFinder-Windows-x64
+          path: dist/BildDuplikatFinder.exe
